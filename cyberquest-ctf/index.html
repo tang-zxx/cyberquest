@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberQuest Mini CTF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f0e6da; --card:#fffaf4; --ink:#4a3b45; --blue:#5c679e; --green:#38965d;
+    --orange:#db722f; --pink:#d184b7; --yellow:#eac044; --teal:#98d0c3; --rose:#e69ea1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Comfortaa,"Trebuchet MS",system-ui,sans-serif;font-size:17px;line-height:1.5}
+  h1,h2,h3,.titan{font-family:"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-weight:400;letter-spacing:.3px}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 18px 80px}
+  header{text-align:center;padding:10px 0 6px}
+  header h1{font-size:44px;margin:0;color:var(--blue);line-height:1.1}
+  header h1 span:nth-child(1){color:var(--orange)} header h1 span:nth-child(2){color:var(--green)} header h1 span:nth-child(3){color:var(--pink)}
+  header p{margin:6px 0 0;font-weight:700}
+  .status{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:8px}
+  .statusbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;padding:10px 16px;box-shadow:0 3px 0 #e0d3c3}
+  .team input{font:inherit;border:2px solid #e0d3c3;border-radius:12px;padding:6px 10px;width:190px}
+  .flags{display:flex;gap:6px;align-items:center;font-weight:700}
+  .flagdot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#eee3d6;font-size:18px;filter:grayscale(1);opacity:.55}
+  .flagdot.got{filter:none;opacity:1;background:#d9f0e2}
+  .flagdot.bonus{border:2px dashed var(--yellow)}
+  .rules{background:var(--card);border-radius:18px;padding:14px 18px;margin:10px 0 18px;border-left:8px solid var(--teal)}
+  .rules ul{margin:6px 0 0;padding-left:20px}
+  .card{background:var(--card);border-radius:22px;padding:20px 22px;margin:18px 0;box-shadow:0 4px 0 #e0d3c3;border:3px solid transparent;transition:border-color .3s}
+  .card.done{border-color:var(--green)}
+  .card .top{display:flex;gap:12px;align-items:center}
+  .badge{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Titan One",sans-serif;font-size:22px}
+  .card h2{margin:0;font-size:26px}
+  .tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:#f6ecd0;color:#8a6a10;margin-left:auto;white-space:nowrap}
+  .tag.core{background:#e3e7f6;color:var(--blue)}
+  .task{font-weight:700;margin:12px 0 8px}
+  .chat{background:#fff;border-radius:16px;padding:14px 16px;border:2px solid #eadfce;max-width:560px}
+  .chat .from{font-size:14px;color:#8b7c86;margin-bottom:4px}
+  .chat .link{color:#2a62c9;text-decoration:underline;word-break:break-all}
+  .choices{display:grid;gap:10px;margin-top:12px}
+  .choice{font:inherit;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid #e0d3c3;background:#fff;cursor:pointer;color:var(--ink)}
+  .choice:hover{border-color:var(--blue)}
+  .choice.wrong{border-color:var(--rose);background:#fdf0f0}
+  .choice.right{border-color:var(--green);background:#e9f6ee}
+  .choice .why{display:block;font-size:14px;margin-top:4px}
+  .strip{overflow-x:auto;margin:10px 0}
+  .strip table{border-collapse:collapse;font-family:"Titan One",sans-serif;font-size:18px}
+  .strip td,.strip th{padding:4px 5px;text-align:center;min-width:26px}
+  .strip th{font-family:Comfortaa,sans-serif;font-size:13px;text-align:right;padding-right:8px;white-space:nowrap}
+  .strip .p td{color:var(--teal);color:#3f9c8b}
+  .strip .c td{color:#c08f12}
+  .secret{font-family:"Titan One",sans-serif;font-size:34px;letter-spacing:6px;color:var(--orange);margin:8px 0}
+  .net{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+  .device{font:inherit;cursor:pointer;background:#fff;border:2px solid #e0d3c3;border-radius:16px;padding:12px;text-align:center;color:var(--ink)}
+  .device:hover{border-color:var(--blue)}
+  .device .emoji{font-size:34px;display:block}
+  .device .ip{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:17px}
+  .device.wrong{border-color:var(--rose);background:#fdf0f0}
+  .device.right{border-color:var(--green);background:#e9f6ee}
+  .device .why{display:block;font-size:14px;margin-top:4px}
+  .router{text-align:center;margin:12px 0 0;font-weight:700}
+  .answer{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .answer input{font:inherit;font-size:19px;flex:1;min-width:200px;padding:10px 14px;border-radius:14px;border:2px solid #e0d3c3;text-transform:uppercase}
+  .btn{font:inherit;font-weight:700;border:none;border-radius:14px;padding:10px 18px;cursor:pointer;color:#fff;background:var(--blue)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:#efe4d6;color:var(--ink)}
+  .btn.go{background:var(--green);text-decoration:none;display:inline-block}
+  .feedback{margin-top:10px;font-weight:700;min-height:1px}
+  .feedback.bad{color:#b3474f}
+  .win{display:none;margin-top:14px;background:#e9f6ee;border-radius:16px;padding:12px 16px}
+  .card.done .win{display:block}
+  .win .flagword{font-family:"Titan One",sans-serif;font-size:22px;color:var(--green)}
+  .hints{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+  .hinttext{flex-basis:100%;background:#fff6dc;border-radius:12px;padding:8px 12px;display:none}
+  .hinttext.show{display:block}
+  .banner{display:none;text-align:center;background:var(--green);color:#fff;border-radius:22px;padding:18px;margin:18px 0}
+  .banner.show{display:block}
+  .banner h2{margin:0;font-size:30px}
+  footer{text-align:center;font-size:13px;color:#8b7c86;margin-top:30px}
+  footer button{font:inherit;font-size:12px;background:none;border:none;color:#b3a6ad;cursor:pointer;text-decoration:underline}
+  code{background:#f1e8dc;padding:1px 6px;border-radius:6px}
+  @media (max-width:560px){header h1{font-size:34px}.net{grid-template-columns:1fr}.secret{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span>Cyber</span><span>Quest</span> <span>CTF</span></h1>
+    <p>TP CDFSIG × Fengshan CC · Capture all 4 flags to become a Cyber Hero!</p>
+  </header>
+
+  <div class="status">
+    <div class="statusbar">
+      <label class="team">Team name: <input id="team" placeholder="e.g. Byte Busters" maxlength="30"></label>
+      <div class="flags" aria-label="Flags captured">
+        <span id="count">0/4</span>
+        <span class="flagdot" id="dot1" title="Challenge 1">🚩</span>
+        <span class="flagdot" id="dot2" title="Challenge 2">🚩</span>
+        <span class="flagdot" id="dot3" title="Challenge 3">🚩</span>
+        <span class="flagdot" id="dot4" title="Challenge 4">🚩</span>
+        <span class="flagdot bonus" id="dot5" title="Bonus 5">⭐</span>
+        <span class="flagdot bonus" id="dot6" title="Bonus 6">⭐</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <strong>How to play</strong>
+    <ul>
+      <li>Work with your partner and take turns typing.</li>
+      <li>Stuck? Press a hint button or put your hand up. Hints are not cheating!</li>
+      <li>Only hack this practice page. Never test real websites without permission.</li>
+    </ul>
+  </div>
+
+  <div class="banner" id="banner">
+    <h2>🏆 You're a Cyber Hero!</h2>
+    <p>All 4 flags captured. Show a facilitator for your reward, then try the ⭐ bonus challenges!</p>
+  </div>
+
+  <!-- 1 -->
+  <section class="card" id="c1">
+    <div class="top"><div class="badge" style="background:var(--orange)">1</div><h2>Spot the Phish</h2><span class="tag core">Core</span></div>
+    <p>You're playing <strong>BlockQuest</strong> when this message pops up:</p>
+    <div class="chat">
+      <div class="from">💬 BlockQuest Support 🎁</div>
+      CONGRATS!!! 🎉 You won <strong>10,000 FREE gems!!</strong> Claim in the next <strong>10 MINUTES</strong> or lose them forever!<br>
+      👉 <span class="link">blockquest-free-gems.net/claim</span><br>
+      Enter your username and password to get your gems!
+    </div>
+    <p class="task">What should you do?</p>
+    <div class="choices" data-q="1">
+      <button class="choice" data-ok="0" data-why="Rushing is exactly what scammers want. The timer is a trick!">A. Click the link fast before time runs out!</button>
+      <button class="choice" data-ok="0" data-why="Real game companies will NEVER ask for your password.">B. Type my username and password to get the gems</button>
+      <button class="choice" data-ok="1" data-why="Yes! Pause, don't click, and tell a trusted adult.">C. Don't click. Show a trusted adult and report the message.</button>
+      <button class="choice" data-ok="0" data-why="That spreads the scam to your friends!">D. Send the link to my friends so they get gems too</button>
+    </div>
+    <div class="win">
+      🚩 Flag captured: <span class="flagword" data-flag="UEFVU0VBTkRDSEVDSw=="></span><br>
+      <strong>Clues it was a scam:</strong> ⏰ it rushed you · 🎁 too good to be true · 🔗 strange link that isn't the real game website · 🔑 asked for your password
+    </div>
+    <div class="hints">
+      <button class="btn ghost" data-hint="c1h1">Hint 1</button>
+      <div class="hinttext" id="c1h1">Look at the message again. Does it rush you? Does it ask for something secret?</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" id="c2">
+    <div class="top"><div class="badge" style="background:var(--green)">2</div><h2>Decode the Message</h2><span class="tag core">Core</span></div>
+    <p>A secret agent sent you a message using the <strong>Caesar cipher</strong> (shift 3):</p>
+    <div class="secret">FBEHU KHUR</div>
+    <div class="strip">
+      <table>
+        <tr class="p"><th>Plain:</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+        <tr class="c"><th>Cipher:</th><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td></tr>
+      </table>
+    </div>
+    <p class="task">Type the decoded message:</p>
+    <div class="answer" data-q="2" data-h="hbo2bd1fxw">
+      <input placeholder="Your answer" autocomplete="off"><button class="btn">Check 🚩</button>
+    </div>
+    <div class="feedback"></div>
+    <div class="win">🚩 Flag captured: <span class="flagword">CYBER HERO</span><br>That's you! Remember: the Caesar cipher is fun but easy to crack. Real encryption is much stronger.</div>
+    <div class="hints">
+      <button class="btn ghost" data-hint="c2h1">Hint 1</button>
+      <button class="btn ghost" data-hint="c2h2">Hint 2</button>
+      <div class="hinttext" id="c2h1">Find each letter in the yellow <strong>Cipher</strong> row, then read the letter right above it in the <strong>Plain</strong> row.</div>
+      <div class="hinttext" id="c2h2">F → C, B → Y, E → B… The first word starts with <strong>CYB</strong>!</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" id="c3">
+    <div class="top"><div class="badge" style="background:var(--blue)">3</div><h2>Digital Address Match</h2><span class="tag core">Core</span></div>
+    <p>A message is travelling through the router. It's addressed to <strong><code>192.168.1.25</code></strong></p>
+    <p class="task">Click the device that should receive it:</p>
+    <div class="net" data-q="3">
+      <button class="device" data-ok="0" data-why="Close! But 52 is not 25. Every number has to match."><span class="emoji">💻</span>Laptop<br><span class="ip">192.168.1.52</span></button>
+      <button class="device" data-ok="0" data-why="Same numbers, wrong order. That's a different address!"><span class="emoji">📱</span>Phone<br><span class="ip">192.168.25.1</span></button>
+      <button class="device" data-ok="1" data-why="Every number matches. Delivered!"><span class="emoji">🎮</span>Game Console<br><span class="ip">192.168.1.25</span></button>
+      <button class="device" data-ok="0" data-why="This address is broken! Each number in an IPv4 address can only be 0 to 255."><span class="emoji">🖨️</span>Printer<br><span class="ip">192.168.1.300</span></button>
+    </div>
+    <div class="router">📡 Router</div>
+    <div class="win">🚩 Flag captured: <span class="flagword" data-flag="UklHSFRBRERSRVNT"></span><br>Detective question: one of the other addresses can't be a real IPv4 address. Can you spot which one?</div>
+    <div class="hints">
+      <button class="btn ghost" data-hint="c3h1">Hint 1</button>
+      <div class="hinttext" id="c3h1">Check all four numbers, in the same order. Every one must match exactly.</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" id="c4">
+    <div class="top"><div class="badge" style="background:var(--pink)">4</div><h2>Find the Hidden Flag</h2><span class="tag core">Core</span></div>
+    <p>Our practice page looks empty… but website makers sometimes leave hidden notes. You have <strong>permission</strong> to investigate this page.</p>
+    <p><a class="btn go" href="hidden.html" target="_blank" rel="noopener">🕵️ Open the Agent Training Page</a></p>
+    <p class="task">Type the hidden flag you found:</p>
+    <div class="answer" data-q="4" data-h="1g4zxb5mefh">
+      <input placeholder="Hidden flag" autocomplete="off"><button class="btn">Check 🚩</button>
+    </div>
+    <div class="feedback"></div>
+    <div class="win">🚩 Flag captured: <span class="flagword">LOOK CLOSER</span><br>Ethical hackers look closely at websites, but <strong>only</strong> ones they have permission to test, like this one.</div>
+    <div class="hints">
+      <button class="btn ghost" data-hint="c4h1">Hint 1</button>
+      <button class="btn ghost" data-hint="c4h2">Hint 2</button>
+      <div class="hinttext" id="c4h1">On the training page, right-click and choose <strong>View Page Source</strong> (or press <code>Ctrl + U</code>; on a Mac, <code>Cmd + Option + U</code>). Look for a note between <code>&lt;!--</code> and <code>--&gt;</code>.</div>
+      <div class="hinttext" id="c4h2">Can't open View Source? On the training page, press <code>Ctrl + A</code> (Mac: <code>Cmd + A</code>) to highlight everything. Some text is hiding in plain sight!</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" id="c5">
+    <div class="top"><div class="badge" style="background:var(--yellow)">⭐</div><h2>Bonus: Password Power-Up</h2><span class="tag">Bonus</span></div>
+    <p class="task">Which password is the strongest?</p>
+    <div class="choices" data-q="5">
+      <button class="choice" data-ok="0" data-why="A pet's name and a year are easy to guess.">fluffy2015</button>
+      <button class="choice" data-ok="0" data-why="One of the most common passwords in the world!">123456789</button>
+      <button class="choice" data-ok="1" data-why="Long, random words, and a mix of letters, numbers and symbols!">Purple-Taco-Rocket-42!</button>
+      <button class="choice" data-ok="0" data-why="Too short, and 'qwerty' is just the keyboard's top row.">Qwerty!</button>
+    </div>
+    <div class="win">⭐ Bonus flag: <span class="flagword" data-flag="TE9OR0lTU1RST05H"></span><br>And never share your password, not even with your best friend!</div>
+  </section>
+
+  <!-- 6 -->
+  <section class="card" id="c6">
+    <div class="top"><div class="badge" style="background:var(--teal)">⭐</div><h2>Bonus: Final Cyber Mystery</h2><span class="tag">Bonus</span></div>
+    <p>This message uses a Caesar cipher with a <strong>different</strong> shift.<br>
+    🔍 The secret shift = <strong>how many numbers are in an IPv4 address</strong>.</p>
+    <div class="secret">AIPP HSRI</div>
+    <p class="task">Decode it:</p>
+    <div class="answer" data-q="6" data-h="23mca3pxmll">
+      <input placeholder="Your answer" autocomplete="off"><button class="btn">Check ⭐</button>
+    </div>
+    <div class="feedback"></div>
+    <div class="win">⭐ Bonus flag: <span class="flagword">WELL DONE</span><br>You used your IP address skills and your code-breaking skills together. Amazing!</div>
+    <div class="hints">
+      <button class="btn ghost" data-hint="c6h1">Hint 1</button>
+      <button class="btn ghost" data-hint="c6h2">Hint 2</button>
+      <div class="hinttext" id="c6h1">An IPv4 address looks like <code>192.168.1.10</code>. Count the numbers between the dots.</div>
+      <div class="hinttext" id="c6h2">The shift is 4. Go <strong>back</strong> 4 letters: A → W, I → E, P → L…</div>
+    </div>
+  </section>
+
+  <footer>
+    Made for CyberQuest: Hack &amp; Defend · TP CDFSIG<br>
+    <button id="reset">Facilitator: reset this laptop</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KEY = "cyberquest-ctf-v1";
+  var state = {done:{}, team:""};
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done) state = s; } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+  function hash(str, seed){
+    seed = seed || 7;
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++){
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  function norm(s){ return (s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+
+  function render(){
+    var core = 0;
+    for (var q = 1; q <= 6; q++){
+      var got = !!state.done[q];
+      document.getElementById("c" + q).classList.toggle("done", got);
+      document.getElementById("dot" + q).classList.toggle("got", got);
+      if (got && q <= 4) core++;
+    }
+    document.getElementById("count").textContent = core + "/4";
+    document.getElementById("banner").classList.toggle("show", core === 4);
+    // reveal choice flags
+    document.querySelectorAll("[data-flag]").forEach(function(el){
+      var card = el.closest(".card");
+      el.textContent = card.classList.contains("done") ? atob(el.getAttribute("data-flag")).replace(/^(PAUSE)(AND)(CHECK)$/, "$1 $2 $3").replace(/^(RIGHT)(ADDRESS)$/, "$1 $2").replace(/^(LONG)(IS)(STRONG)$/, "$1 $2 $3") : "";
+    });
+    // mark correct choice when done
+    [1,3,5].forEach(function(q){
+      if (!state.done[q]) return;
+      var box = document.querySelector('[data-q="' + q + '"]');
+      box.querySelectorAll("[data-ok='1']").forEach(function(b){ markChoice(b, true); });
+    });
+  }
+
+  function markChoice(btn, ok){
+    btn.classList.add(ok ? "right" : "wrong");
+    if (!btn.querySelector(".why")){
+      var w = document.createElement("span"); w.className = "why";
+      w.textContent = (ok ? "✅ " : "❌ ") + btn.getAttribute("data-why");
+      btn.appendChild(w);
+    }
+  }
+
+  // choice challenges (1, 3, 5)
+  document.querySelectorAll(".choices, .net").forEach(function(box){
+    var q = box.getAttribute("data-q");
+    box.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var ok = btn.getAttribute("data-ok") === "1";
+        markChoice(btn, ok);
+        if (ok){ state.done[q] = true; save(); render(); }
+      });
+    });
+  });
+
+  // typed challenges (2, 4, 6)
+  document.querySelectorAll(".answer").forEach(function(box){
+    var q = box.getAttribute("data-q"), input = box.querySelector("input"), btn = box.querySelector("button");
+    var fb = box.parentNode.querySelector(".feedback");
+    function check(){
+      var v = norm(input.value);
+      if (!v){ fb.textContent = "Type an answer first!"; fb.className = "feedback bad"; return; }
+      if (hash(v) === box.getAttribute("data-h")){
+        fb.textContent = ""; fb.className = "feedback";
+        state.done[q] = true; save(); render();
+      } else {
+        fb.textContent = "Not quite. Check each letter and try again! 💪"; fb.className = "feedback bad";
+      }
+    }
+    btn.addEventListener("click", check);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+  });
+
+  // hints
+  document.querySelectorAll("[data-hint]").forEach(function(b){
+    b.addEventListener("click", function(){ document.getElementById(b.getAttribute("data-hint")).classList.add("show"); });
+  });
+
+  // team name
+  var team = document.getElementById("team");
+  team.value = state.team || "";
+  team.addEventListener("input", function(){ state.team = team.value; save(); });
+
+  // facilitator reset
+  document.getElementById("reset").addEventListener("click", function(){
+    if (window.prompt('Type RESET to clear all flags on this laptop') === "RESET"){
+      state = {done:{}, team:""}; save(); location.reload();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
